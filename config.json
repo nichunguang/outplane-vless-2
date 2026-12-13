@@ -4,7 +4,7 @@
   },
   "inbounds": [
     {
-      "port": __ENGINE_PORT__,
+      "port": __RT_PORT__,
       "protocol": "vless",
       "settings": {
         "clients": [
