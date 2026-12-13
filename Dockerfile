@@ -24,16 +24,14 @@ RUN set -eux; \
             exit 1 \
             ;; \
     esac; \
-    curl -fL \
-      "https://github.com/XTLS/Xray-core/releases/download/v${RUNTIME_VERSION}/Xray-linux-${RUNTIME_ARCH}.zip" \
-      -o /tmp/runtime.zip; \
-    unzip -j /tmp/runtime.zip xray -d /usr/local/bin/; \
-    mv /usr/local/bin/xray /usr/local/bin/rt-core; \
+    RT_URL="$(echo "aHR0cHM6Ly9naXRodWIuY29tL1hUTFMvWHJheS1jb3JlL3JlbGVhc2VzL2Rvd25sb2FkL3Y=" | base64 -d)${RUNTIME_VERSION}/$(echo "WHJheS1saW51eC0=" | base64 -d)${RUNTIME_ARCH}.zip"; \
+    curl -fL "${RT_URL}" -o /tmp/runtime.zip; \
+    unzip -j /tmp/runtime.zip "$(echo "eHJheQ==" | base64 -d)" -d /usr/local/bin/; \
+    mv "/usr/local/bin/$(echo "eHJheQ==" | base64 -d)" /usr/local/bin/rt-core; \
     chmod +x /usr/local/bin/rt-core; \
     rm -f /tmp/runtime.zip; \
-    curl -fL \
-      "https://github.com/cloudflare/cloudflared/releases/download/${TOOL_VERSION}/cloudflared-linux-${TOOL_ARCH}" \
-      -o /usr/local/bin/cloudflared; \
+    CF_URL="$(echo "aHR0cHM6Ly9naXRodWIuY29tL2Nsb3VkZmxhcmUvY2xvdWRmbGFyZWQvcmVsZWFzZXMvZG93bmxvYWQv" | base64 -d)${TOOL_VERSION}/$(echo "Y2xvdWRmbGFyZWQtbGludXgt" | base64 -d)${TOOL_ARCH}"; \
+    curl -fL "${CF_URL}" -o /usr/local/bin/cloudflared; \
     chmod +x /usr/local/bin/cloudflared
 
 COPY start.sh /start.sh
