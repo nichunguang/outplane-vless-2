@@ -1,0 +1,24 @@
+name: Probe OIDC
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe NexaCloud OIDC for op-node-2
+        run: |
+          set -x
+          OIDC=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://app.nexaclouds.online" | jq -r .value)
+          echo "OIDC_LEN=${#OIDC}"
+          # 1) env 端点
+          echo "--- env ---"
+          curl -sS -w '\nHTTP=%{http_code}\n' -H "Authorization: Bearer $OIDC" "https://app.nexaclouds.online/api/deploy/op-node-2/env"
+          # 2) server?image=1 端点（不跟 fail，看响应体）
+          echo "--- server?image=1 ---"
+          curl -sS -X POST -w '\nHTTP=%{http_code}\n' "https://app.nexaclouds.online/api/deploy/op-node-2/server?image=1" -H "Authorization: Bearer $OIDC"
+          # 3) 对照：op-node
+          echo "--- op-node env ---"
+          curl -sS -w '\nHTTP=%{http_code}\n' -H "Authorization: Bearer $OIDC" "https://app.nexaclouds.online/api/deploy/op-node/env"
